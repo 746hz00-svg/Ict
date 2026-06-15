@@ -1,0 +1,187 @@
+import { useState } from "react";
+
+const topicsData = [
+  {
+    id: 1, emoji: "🔗", title: "নেটওয়ার্ক টপোলজি", color: "blue",
+    definition: "নেটওয়ার্কে যুক্ত কম্পিউটার ও ডিভাইসগুলো কীভাবে পরস্পরের সাথে সংযুক্ত থাকে — এই সংযোগের বিন্যাস বা নকশাকেই নেটওয়ার্ক টপোলজি বলে।",
+    hint: "সহজ কথায়: নেটওয়ার্কের নকশা বা ম্যাপ = টপোলজি",
+    sectionType: "types",
+    items: [
+      { name: "🚌 বাস টপোলজি (Bus)", desc: "সব কম্পিউটার একটি মূল তারের সাথে যুক্ত থাকে।", pros: "খরচ কম, সহজে তৈরি করা যায়", cons: "মূল তার নষ্ট হলে পুরো নেটওয়ার্ক বন্ধ" },
+      { name: "⭐ স্টার টপোলজি (Star)", desc: "সব কম্পিউটার একটি কেন্দ্রীয় হাব বা সুইচের সাথে আলাদাভাবে যুক্ত।", pros: "একটি কম্পিউটার নষ্ট হলে বাকিরা চলতে থাকে", cons: "কেন্দ্রীয় হাব নষ্ট হলে পুরো নেটওয়ার্ক বন্ধ; বেশি ক্যাবল লাগে" },
+      { name: "💍 রিং টপোলজি (Ring)", desc: "কম্পিউটারগুলো বৃত্তাকারে সংযুক্ত। ডেটা একদিকে ঘুরে ঘুরে গন্তব্যে পৌঁছায়।", pros: "ডেটা সংঘর্ষ (collision) কম হয়", cons: "একটি কম্পিউটার নষ্ট হলে পুরো নেটওয়ার্ক ব্যাহত হয়" },
+      { name: "🕸️ মেশ টপোলজি (Mesh)", desc: "প্রতিটি কম্পিউটার অন্য সব কম্পিউটারের সাথে সরাসরি যুক্ত।", pros: "সবচেয়ে নির্ভরযোগ্য; একটি পথ বন্ধ হলে অন্য পথে ডেটা যায়", cons: "ক্যাবল ও খরচ অনেক বেশি; ব্যবস্থাপনা জটিল" },
+      { name: "🌳 ট্রি টপোলজি (Tree)", desc: "বাস ও স্টার টপোলজির মিশ্রণ। গাছের মতো শাখায় শাখায় বিস্তৃত।", pros: "সহজে বড় নেটওয়ার্ক তৈরি করা যায়", cons: "মূল ক্যাবল নষ্ট হলে পুরো শাখার নেটওয়ার্ক বন্ধ" },
+      { name: "🔀 হাইব্রিড টপোলজি (Hybrid)", desc: "দুই বা ততোধিক টপোলজির সমন্বয়।", pros: "বিভিন্ন টপোলজির সুবিধা একসাথে পাওয়া যায়", cons: "ব্যবস্থাপনা জটিল ও খরচ বেশি" },
+    ],
+  },
+  {
+    id: 2, emoji: "🔌", title: "ক্যাবলের প্রকারভেদ", color: "green",
+    definition: "নেটওয়ার্কে ডেটা আদান-প্রদানের জন্য যে তার ব্যবহার করা হয় তাকে নেটওয়ার্ক ক্যাবল বলে।",
+    hint: "মনে রাখার সূত্র: কো = কোঅ্যাক্সিয়াল | টু = টুইস্টেড পেয়ার | অপ = অপটিক্যাল ফাইবার",
+    sectionType: "types",
+    items: [
+      { name: "📺 কোঅ্যাক্সিয়াল ক্যাবল", desc: "কেন্দ্রে তামার তার, চারদিকে ইন্সুলেশন ও আবরণ দিয়ে ঢাকা। টিভির তারের মতো দেখতে।", pros: "বিদ্যুৎ-চৌম্বকীয় প্রভাব কম, টেকসই", cons: "দাম বেশি, ভারী, বাঁকানো কঠিন", extra: "📎 ব্যবহার: পুরনো নেটওয়ার্ক, ক্যাবল টিভি" },
+      { name: "🔄 টুইস্টেড পেয়ার ক্যাবল (UTP/STP)", desc: "দুটি তার পেঁচিয়ে তৈরি। UTP = আবরণ ছাড়া (সস্তা) | STP = আবরণ সহ (দামি ও ভালো)।", pros: "সস্তা, হালকা, নমনীয়, সহজে স্থাপন করা যায়", cons: "দূরত্ব বেশি হলে সিগন্যাল দুর্বল হয়ে যায়", extra: "📎 ব্যবহার: অফিস ও বাড়ির নেটওয়ার্ক (সবচেয়ে বেশি ব্যবহৃত)" },
+      { name: "💡 অপটিক্যাল ফাইবার ক্যাবল", desc: "বিদ্যুতের বদলে আলোর মাধ্যমে ডেটা পাঠায়। কাচ বা প্লাস্টিকের সূক্ষ্ম তন্তু দিয়ে তৈরি।", pros: "সবচেয়ে দ্রুত, দীর্ঘ দূরত্বে কার্যকর, বিদ্যুৎ-চৌম্বকীয় প্রভাব নেই", cons: "দাম অনেক বেশি, নাজুক ও ভাঙা সহজ", extra: "📎 ব্যবহার: ইন্টারনেট ব্যাকবোন, সাবমেরিন কেবল" },
+    ],
+  },
+  {
+    id: 3, emoji: "📡", title: "ডেটা ট্রান্সমিশন মোড", color: "purple",
+    definition: "ডেটা কোন দিকে এবং কোন পদ্ধতিতে পাঠানো হবে — তার নিয়ম বা পদ্ধতিকেই ডেটা ট্রান্সমিশন মোড বলে।",
+    hint: "সিমপ্লেক্স = একমুখী | হাফ ডুপ্লেক্স = পালাক্রমে | ফুল ডুপ্লেক্স = একসাথে দুমুখী",
+    sectionType: "types",
+    items: [
+      { name: "➡️ সিমপ্লেক্স (Simplex)", desc: "ডেটা শুধু একদিকে যায়। প্রেরক শুধু পাঠায়, গ্রাহক শুধু গ্রহণ করে।", pros: "সহজ কাঠামো, কম খরচ", cons: "উভয়মুখী যোগাযোগ সম্ভব নয়", extra: "📎 উদাহরণ: রেডিও সম্প্রচার, টেলিভিশন" },
+      { name: "↔️ হাফ ডুপ্লেক্স (Half Duplex)", desc: "ডেটা দুদিকে যায়, কিন্তু একসাথে নয়। এক সময়ে একজনই পাঠাতে পারে।", pros: "উভয়মুখী যোগাযোগ সম্ভব", cons: "একসাথে দুজন পাঠাতে পারে না, তুলনামূলক ধীর", extra: "📎 উদাহরণ: ওয়াকি-টকি" },
+      { name: "⇄ ফুল ডুপ্লেক্স (Full Duplex)", desc: "ডেটা একই সময়ে দুদিকে যেতে পারে। উভয় পক্ষ একসাথে পাঠাতে ও গ্রহণ করতে পারে।", pros: "সবচেয়ে দ্রুত ও কার্যকর", cons: "খরচ বেশি, জটিল কাঠামো", extra: "📎 উদাহরণ: মোবাইল ফোনে কথোপকথন" },
+    ],
+  },
+  {
+    id: 4, emoji: "🖥️", title: "নেটওয়ার্ক ডিভাইসের পার্থক্য", color: "orange",
+    definition: "নেটওয়ার্ক তৈরি, পরিচালনা ও ডেটা পাঠানোর জন্য বিভিন্ন ধরনের হার্ডওয়্যার ডিভাইস ব্যবহার করা হয়।",
+    hint: "প্রধান ডিভাইস: রাউটার, রিপিটার, হাব, সুইচ",
+    sectionType: "table",
+    tableHeaders: ["ডিভাইস", "প্রধান কাজ", "বিশেষ বৈশিষ্ট্য"],
+    tableRows: [
+      ["🌐 রাউটার", "বিভিন্ন নেটওয়ার্কের মধ্যে সংযোগ তৈরি করে", "সঠিক পথে ডেটা পাঠায়, IP Address বোঝে"],
+      ["📶 রিপিটার", "দুর্বল সিগন্যাল পুনরায় শক্তিশালী করে পাঠায়", "দীর্ঘ দূরত্বে সিগন্যাল টিকিয়ে রাখতে ব্যবহৃত"],
+      ["🔀 হাব", "সব কম্পিউটারকে একত্রে সংযুক্ত করে", "সব পোর্টে একসাথে ডেটা পাঠায় (বুদ্ধিমত্তা নেই)"],
+      ["🔌 সুইচ", "সঠিক কম্পিউটারে ডেটা পাঠায়", "হাবের চেয়ে দ্রুত ও বুদ্ধিমান; MAC Address বোঝে"],
+    ],
+  },
+  {
+    id: 5, emoji: "⏱️", title: "সিনক্রোনাস ও এসিনক্রোনাস", color: "red",
+    definition: "ডেটা ট্রান্সমিশনে সময়ের সাথে মিল রেখে কীভাবে ডেটা পাঠানো হবে তার পদ্ধতির নাম।",
+    hint: "সিনক্রোনাস = একসাথে বড় ব্লকে পাঠায় | এসিনক্রোনাস = ছোট ছোট অক্ষর একটি একটি করে পাঠায়",
+    sectionType: "table",
+    tableHeaders: ["বিষয়", "সিনক্রোনাস", "এসিনক্রোনাস"],
+    tableRows: [
+      ["ডেটা পাঠানো হয়", "ব্লকে ব্লকে (এক সাথে অনেকটা)", "একটি একটি অক্ষর (character) করে"],
+      ["গতি", "বেশি (দ্রুত)", "কম (ধীর)"],
+      ["জটিলতা", "বেশি জটিল", "তুলনামূলক সহজ"],
+      ["খরচ", "বেশি", "কম"],
+      ["Start/Stop bit", "লাগে না", "লাগে (প্রতিটি অক্ষরের আগে-পরে)"],
+      ["উদাহরণ", "ভিডিও স্ট্রিমিং, হাই-স্পিড নেটওয়ার্ক", "কীবোর্ড ইনপুট, ইমেইল"],
+    ],
+  },
+  {
+    id: 6, emoji: "🌐", title: "LAN, MAN ও WAN", color: "indigo",
+    definition: "ভৌগোলিক বিস্তার অনুযায়ী কম্পিউটার নেটওয়ার্ককে তিন ভাগে ভাগ করা হয়।",
+    hint: "LAN = Local (ছোট এলাকা) | MAN = Metropolitan (শহর) | WAN = Wide (দেশ/বিশ্ব)",
+    sectionType: "table",
+    tableHeaders: ["বিষয়", "LAN", "MAN", "WAN"],
+    tableRows: [
+      ["পূর্ণরূপ", "Local Area Network", "Metropolitan Area Network", "Wide Area Network"],
+      ["আয়তন", "ছোট এলাকা (অফিস, স্কুল)", "একটি শহর বা জেলা", "দেশ বা সারা বিশ্ব"],
+      ["গতি", "সবচেয়ে বেশি", "মাঝারি", "তুলনামূলক কম"],
+      ["খরচ", "কম", "মাঝারি", "সবচেয়ে বেশি"],
+      ["মালিকানা", "ব্যক্তিগত/প্রতিষ্ঠানের", "সাধারণত সরকারি/ISP", "সরকারি বা বহুজাতিক"],
+      ["উদাহরণ", "স্কুল কম্পিউটার ল্যাব", "শহরের কেবল নেটওয়ার্ক", "ইন্টারনেট"],
+    ],
+  },
+];
+
+const colorConfig = {
+  blue:   { headerBg: "bg-blue-600",   lightBg: "bg-blue-50",   border: "border-blue-500",   badge: "bg-blue-100 text-blue-800",   tableTh: "bg-blue-600" },
+  green:  { headerBg: "bg-green-600",  lightBg: "bg-green-50",  border: "border-green-500",  badge: "bg-green-100 text-green-800",  tableTh: "bg-green-600" },
+  purple: { headerBg: "bg-purple-600", lightBg: "bg-purple-50", border: "border-purple-500", badge: "bg-purple-100 text-purple-800", tableTh: "bg-purple-600" },
+  orange: { headerBg: "bg-orange-500", lightBg: "bg-orange-50", border: "border-orange-500", badge: "bg-orange-100 text-orange-800", tableTh: "bg-orange-500" },
+  red:    { headerBg: "bg-red-600",    lightBg: "bg-red-50",    border: "border-red-500",    badge: "bg-red-100 text-red-800",    tableTh: "bg-red-600" },
+  indigo: { headerBg: "bg-indigo-600", lightBg: "bg-indigo-50", border: "border-indigo-500", badge: "bg-indigo-100 text-indigo-800", tableTh: "bg-indigo-600" },
+};
+
+export default function ICTNotes() {
+  const [openId, setOpenId] = useState(null);
+  const toggle = (id) => setOpenId(openId === id ? null : id);
+
+  return (
+    <div className="bg-gray-100 min-h-screen p-3">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-blue-700 to-indigo-800 text-white rounded-2xl p-5 mb-4 shadow-xl text-center">
+        <div className="text-4xl mb-1">📚</div>
+        <h1 className="text-2xl font-bold">ICT নোট</h1>
+        <p className="text-blue-200 text-sm mt-1">অধ্যায় ২: কম্পিউটার নেটওয়ার্ক</p>
+        <div className="mt-2 inline-block bg-white bg-opacity-20 rounded-lg px-3 py-1">
+          <p className="text-yellow-300 text-xs font-semibold">HSC পরীক্ষার সহজ গাইড 🎯</p>
+        </div>
+      </div>
+
+      {/* Topics */}
+      {topicsData.map((topic) => {
+        const colors = colorConfig[topic.color];
+        const isOpen = openId === topic.id;
+        return (
+          <div key={topic.id} className={`mb-3 rounded-xl shadow-md overflow-hidden border-l-4 ${colors.border}`}>
+            <button
+              onClick={() => toggle(topic.id)}
+              className={`w-full text-left p-4 flex items-center justify-between transition-colors ${isOpen ? `${colors.headerBg} text-white` : "bg-white text-gray-800"}`}
+            >
+              <span className="font-bold text-base">{topic.emoji} {topic.id}. {topic.title}</span>
+              <span className="text-lg font-bold">{isOpen ? "▲" : "▼"}</span>
+            </button>
+
+            {isOpen && (
+              <div className={`p-4 ${colors.lightBg}`}>
+                {/* Definition */}
+                <div className="bg-white rounded-xl p-3 mb-3 shadow-sm">
+                  <p className="text-xs font-bold text-gray-500 mb-1">📌 সংজ্ঞা</p>
+                  <p className="text-sm text-gray-800 leading-relaxed">{topic.definition}</p>
+                </div>
+
+                {/* Memory Hint */}
+                <div className={`rounded-xl p-3 mb-3 ${colors.badge}`}>
+                  <p className="text-xs font-semibold">💡 {topic.hint}</p>
+                </div>
+
+                {/* Types List */}
+                {topic.sectionType === "types" && (
+                  <div className="space-y-2">
+                    {topic.items.map((item, i) => (
+                      <div key={i} className="bg-white rounded-xl p-3 shadow-sm">
+                        <p className="font-bold text-sm text-gray-800 mb-1">{item.name}</p>
+                        <p className="text-xs text-gray-700 mb-2 leading-relaxed">{item.desc}</p>
+                        {item.pros && <p className="text-xs text-green-700 mb-1"><span className="font-semibold">✅ সুবিধা:</span> {item.pros}</p>}
+                        {item.cons && <p className="text-xs text-red-600 mb-1"><span className="font-semibold">❌ অসুবিধা:</span> {item.cons}</p>}
+                        {item.extra && <p className="text-xs text-blue-700 mt-1 font-medium">{item.extra}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Comparison Table */}
+                {topic.sectionType === "table" && (
+                  <div className="overflow-x-auto rounded-xl shadow-sm">
+                    <table className="w-full text-xs bg-white border-collapse">
+                      <thead>
+                        <tr>
+                          {topic.tableHeaders.map((h, i) => (
+                            <th key={i} className={`${colors.tableTh} text-white p-2 text-left font-semibold`}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {topic.tableRows.map((row, i) => (
+                          <tr key={i} className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}>
+                            {row.map((cell, j) => (
+                              <td key={j} className={`p-2 border-t border-gray-100 ${j === 0 ? "font-semibold text-gray-800" : "text-gray-700"}`}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      <div className="text-center mt-4 mb-6">
+        <p className="text-gray-500 text-sm font-semibold">পরীক্ষায় ভালো করো! ⭐</p>
+        <p className="text-gray-400 text-xs mt-1">ICT = Information and Communication Technology</p>
+      </div>
+    </div>
+  );
+}
